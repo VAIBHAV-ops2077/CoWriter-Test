@@ -6,9 +6,12 @@ import { LoginModal } from "@/components/LoginModal";
 import { InviteModal } from "@/components/InviteModal";
 import { useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useAdminAuth } from "@/hooks/useAdminAuth";
+import { Shield } from "lucide-react";
 
 export default function PromptPage() {
   const { user, logout } = useAuth();
+  const { isAdmin } = useAdminAuth();
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
 
@@ -44,6 +47,16 @@ export default function PromptPage() {
       <div className="absolute top-4 right-4 z-20 flex items-center gap-2">
         {user ? (
           <>
+            {/* Admin Dashboard Button - Only visible for admin */}
+            {isAdmin && (
+              <Link
+                href="/admin"
+                className="px-4 py-2 bg-purple-500/20 backdrop-blur-sm text-purple-300 rounded-lg hover:bg-purple-500/30 transition-all border border-purple-500/20 flex items-center gap-2"
+              >
+                <Shield className="h-4 w-4" />
+                Admin Dashboard
+              </Link>
+            )}
             <div className="px-4 py-2 bg-white/10 backdrop-blur-sm text-white rounded-lg border border-white/20 flex items-center gap-2">
               <div className="w-2 h-2 bg-green-400 rounded-full"></div>
               <span className="text-sm">{user.email}</span>

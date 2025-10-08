@@ -6,6 +6,7 @@ import { LoginModal } from '@/components/LoginModal';
 import { InviteModal } from '@/components/InviteModal';
 import Link from 'next/link';
 import Image from 'next/image';
+import { Shield } from 'lucide-react';
 import { 
   getNote, 
   updateNote, 
@@ -14,11 +15,13 @@ import {
   NoteData 
 } from '@/services/collaborativeNotes';
 import { useAuth } from '@/contexts/AuthContext';
+import { useAdminAuth } from '@/hooks/useAdminAuth';
 
 export default function SharedNotePage() {
   const params = useParams();
   const noteId = params?.noteId as string;
   const { user, logout } = useAuth();
+  const { isAdmin } = useAdminAuth();
   
   const [note, setNote] = useState<NoteData | null>(null);
   const [content, setContent] = useState('');
@@ -122,6 +125,16 @@ export default function SharedNotePage() {
       <div className="absolute top-4 right-4 z-20 flex items-center gap-2">
         {user ? (
           <>
+            {/* Admin Dashboard Button - Only visible for admin */}
+            {isAdmin && (
+              <Link
+                href="/admin"
+                className="px-4 py-2 bg-purple-500/20 backdrop-blur-sm text-purple-300 rounded-lg hover:bg-purple-500/30 transition-all border border-purple-500/20 flex items-center gap-2"
+              >
+                <Shield className="h-4 w-4" />
+                Admin
+              </Link>
+            )}
             <div className="px-4 py-2 bg-white/10 backdrop-blur-sm text-white rounded-lg border border-white/20 flex items-center gap-2">
               <div className="w-2 h-2 bg-green-400 rounded-full"></div>
               <span className="text-sm">{user.email}</span>

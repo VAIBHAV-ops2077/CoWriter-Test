@@ -2,15 +2,32 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Allow all users to read and write notes for now (for testing)
-    match /notes/{noteId} {
-      allow read, write: if true;
+    // Function to check if user is admin
+    function isAdmin() {
+      return request.auth != null && request.auth.token.email == '2024.vaibhavk@isu.ac.in';
     }
     
-    // More secure rules (uncomment when testing is done):
-    // match /notes/{noteId} {
-    //   allow read: if true;
-    //   allow write: if request.auth != null;
-    // }
+    // Notes collection rules
+    match /notes/{noteId} {
+      // Anyone can read notes (for collaboration)
+      allow read: if true;
+      
+      // Authenticated users can create and update notes
+      allow create, update: if request.auth != null;
+      
+      // Only admin can delete notes
+      allow delete: if isAdmin();
+    }
+    
+    // Admin-only collections (if you add any in the future)
+    match /admin/{document=**} {
+      allow read, write: if isAdmin();
+    }
+    
+    // User profiles (if you add them)
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+      allow read: if isAdmin(); // Admin can read all user profiles
+    }
   }
 }
